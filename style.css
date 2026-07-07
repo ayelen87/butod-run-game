@@ -1,0 +1,158 @@
+/* BUTOD RUN — UI styling. Minimalist cute cartoon. */
+:root{
+  --cream:#fff3cf; --butter:#ffd95e; --coral:#ff6b5e; --coral-d:#e0483b;
+  --green:#7bc86c; --green-d:#4f9e4a; --wood:#8a5a36; --wood-d:#5e3a20;
+  --sky:#8fd3f0; --ink:#3a2417; --paper:#fff8ea;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#76c7e8;
+  font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:var(--ink);
+  -webkit-user-select:none;user-select:none;touch-action:none}
+#game-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;width:100%;height:100%}
+
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:flex-start;
+  justify-content:space-between;padding:14px 16px;pointer-events:none;z-index:5}
+#score-box,#best-box{background:rgba(255,248,234,.86);border:3px solid var(--wood-d);
+  border-radius:16px;padding:6px 14px;min-width:96px;text-align:center;
+  box-shadow:0 3px 0 rgba(94,58,32,.35);display:flex;flex-direction:column;line-height:1}
+.hud-label{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--wood)}
+#score,#best{font-size:30px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#pause-btn{position:fixed;top:14px;left:50%;transform:translateX(-50%);
+  width:46px;height:46px;border-radius:50%;border:3px solid var(--wood-d);
+  background:var(--paper);color:var(--wood-d);font-weight:900;font-size:16px;
+  letter-spacing:1px;cursor:pointer;pointer-events:auto;
+  box-shadow:0 3px 0 rgba(94,58,32,.35);z-index:6}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  z-index:20;padding:20px;background:rgba(40,90,120,.32);backdrop-filter:blur(2px)}
+.panel{background:var(--paper);border:5px solid var(--wood-d);border-radius:28px;
+  padding:26px 24px;width:min(420px,92vw);max-height:92vh;overflow:auto;text-align:center;
+  box-shadow:0 10px 0 rgba(94,58,32,.3),0 16px 40px rgba(0,0,0,.25)}
+.logo{margin:6px 0 2px;font-size:clamp(40px,11vw,62px);font-weight:900;line-height:.92;
+  color:var(--coral);text-shadow:3px 3px 0 var(--wood-d);letter-spacing:1px}
+.logo span{display:block;color:var(--green-d);text-shadow:3px 3px 0 var(--wood-d)}
+.credit{margin:6px 0 16px;font-size:13px;font-weight:700;color:var(--wood);letter-spacing:1px}
+h2{margin:2px 0 16px;font-size:clamp(28px,7vw,38px);font-weight:900;color:var(--coral);
+  text-shadow:2px 2px 0 var(--wood-d);letter-spacing:1px}
+.hint{margin:0 0 18px;font-size:15px;font-weight:600;color:var(--ink)}
+.hint p{margin:5px 0}
+
+/* Buttons */
+.btn{display:block;width:100%;margin:9px 0;padding:14px 18px;border-radius:16px;
+  border:none;font-size:17px;font-weight:800;cursor:pointer;letter-spacing:.5px;
+  transition:transform .06s ease}
+.btn:active{transform:translateY(2px)}
+.btn.primary{background:var(--coral);color:#fff;border-bottom:5px solid var(--coral-d)}
+.btn.ghost{background:var(--cream);color:var(--wood-d);border-bottom:5px solid #d8c187}
+.btn.big{font-size:18px;padding:16px}
+
+/* Game over stats */
+.stats{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
+.stat{display:flex;justify-content:space-between;align-items:center;
+  background:var(--cream);border-radius:12px;padding:10px 16px;font-weight:700}
+.stat span{color:var(--wood)} .stat b{font-size:22px;color:var(--ink)}
+#name-row{margin:6px 0 14px}
+#name-row label{display:block;font-weight:700;color:var(--wood);margin-bottom:6px;font-size:14px}
+#name-input{width:100%;padding:13px 14px;border-radius:14px;border:3px solid var(--wood-d);
+  font-size:17px;font-weight:700;text-align:center;background:#fff;color:var(--ink);outline:none}
+#name-input:focus{border-color:var(--coral)}
+.row{display:flex;gap:10px}.row .btn{margin:0}
+
+/* Leaderboard */
+#lb-list{list-style:none;margin:0 0 14px;padding:0;text-align:left;
+  display:flex;flex-direction:column;gap:6px}
+#lb-list li{display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;
+  background:var(--cream);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px}
+#lb-list li .rk{font-weight:900;color:var(--coral);text-align:center}
+#lb-list li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lb-list li .sc{font-weight:900;color:var(--ink)}
+#lb-list li .ds{color:var(--wood);font-size:12px}
+#lb-list li.top1{background:#ffe9a8;border:2px solid var(--butter)}
+.muted{color:var(--wood);font-weight:600}
+
+/* Mute */
+#mute-btn{position:fixed;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;
+  border:3px solid var(--wood-d);background:var(--paper);font-size:20px;cursor:pointer;
+  z-index:30;box-shadow:0 3px 0 rgba(94,58,32,.35)}
+
+.hidden{display:none!important}
+
+/* ===== HOME / START SCREEN with title artwork background (portrait poster) ===== */
+#start.home{
+  padding:0;
+  background:#3aa0e8;                 /* fallback = poster sky blue */
+  background-image:image-set(
+      url('./assets/home.webp') type('image/webp'),
+      url('./assets/home.jpg')  type('image/jpeg'));
+  background-image:-webkit-image-set(
+      url('./assets/home.webp') type('image/webp'),
+      url('./assets/home.jpg')  type('image/jpeg'));
+  background-size:cover;
+  background-position:center top;
+  background-repeat:no-repeat;
+  backdrop-filter:none;
+  align-items:flex-end;               /* controls sit at the bottom */
+  justify-content:center;
+  overflow:hidden;
+  animation:homeKen 20s ease-in-out infinite alternate;
+}
+/* slow gentle drift/zoom while waiting (small, so portrait edges never show) */
+@keyframes homeKen{
+  from{background-size:cover;background-position:50% 40%;}
+  to  {background-size:112%;background-position:50% 52%;}
+}
+/* readability scrim at the bottom so the buttons/hint pop over the bright path */
+#start.home::before{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:38%;
+  background:linear-gradient(to top,rgba(60,36,20,.72),rgba(60,36,20,0));
+  pointer-events:none;
+}
+.home-panel{
+  position:relative;z-index:2;width:min(440px,94vw);
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:0 16px calc(24px + env(safe-area-inset-bottom)) 16px;text-align:center;
+}
+.home-hint{
+  margin:0 0 4px;font-size:13px;font-weight:800;color:#fff;
+  background:rgba(58,36,23,.6);padding:6px 14px;border-radius:999px;
+  text-shadow:0 1px 2px rgba(0,0,0,.4);backdrop-filter:blur(2px)}
+.home-hint p{margin:0}
+/* home-screen buttons: a bit smaller than the default .btn */
+.home-panel .btn{width:auto;min-width:210px;max-width:300px;
+  padding:11px 22px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.home-panel .btn.big{font-size:16px;padding:12px 24px}
+
+@media (orientation:landscape) and (max-height:520px){
+  .home-panel{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .home-panel .btn{padding:11px 14px;margin:5px 0}
+  .home-hint{font-size:12px;padding:5px 12px}
+}
+
+/* Landscape / desktop: a tall portrait poster would crop hard under `cover`.
+   Show the WHOLE poster (contain) on a matching blue backdrop, and disable the
+   ken-burns zoom (which would reveal letterbox edges). Buttons overlay the
+   lower band, which on this poster is empty dirt-path — safe. */
+@media (orientation:landscape){
+  #start.home{
+    background-size:contain;
+    background-position:center;
+    animation:none;
+  }
+}
+
+/* Landscape: shrink panel a touch */
+@media (orientation:landscape) and (max-height:520px){
+  .panel{padding:16px;border-radius:20px}
+  .logo{font-size:clamp(30px,8vh,44px)}
+  .hint{margin-bottom:10px;font-size:13px}
+  .btn{padding:10px 14px;margin:6px 0}
+}
+
+
+
+
+
+

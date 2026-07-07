@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#76c7e8">
+<title>BUTOD RUN — by Aye Creative Media</title>
+<link rel="stylesheet" href="./style.css">
+<script>(function(){try{var t=false;try{t=window.self===window.top}catch(e){t=false}if(t){var u=new URL(location.href);if(u.searchParams.has('__raw')){u.searchParams.delete('__raw');location.replace(u.pathname+u.search+u.hash)}}}catch(e){}})()</script></head>
+<body>
+<div id="game-wrap">
+  <canvas id="c"></canvas>
+
+  <!-- HUD (in-game) -->
+  <div id="hud" class="hidden">
+    <div id="score-box"><span class="hud-label">SCORE</span><span id="score">0</span></div>
+    <div id="best-box"><span class="hud-label">BEST</span><span id="best">0</span></div>
+    <button id="pause-btn" aria-label="Pause">II</button>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="start" class="overlay home">
+    <div class="home-panel">
+      <div class="hint home-hint">
+        <p>Tap to Jump · Double Tap for Higher Jump</p>
+      </div>
+      <button id="start-btn" class="btn primary big">TAP ANYWHERE TO START</button>
+      <button id="lb-btn" class="btn ghost">Leaderboard</button>
+    </div>
+  </div>
+
+  <!-- PAUSE SCREEN -->
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>PAUSED</h2>
+      <button id="resume-btn" class="btn primary">Resume</button>
+      <button id="pause-menu-btn" class="btn ghost">Main Menu</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div id="over" class="overlay hidden">
+    <div class="panel">
+      <h2>GAME OVER</h2>
+      <div class="stats">
+        <div class="stat"><span>Final Score</span><b id="o-score">0</b></div>
+        <div class="stat"><span>Highest Score</span><b id="o-best">0</b></div>
+        <div class="stat"><span>Distance</span><b id="o-dist">0 m</b></div>
+      </div>
+      <div id="name-row">
+        <label for="name-input">Enter Your Name</label>
+        <input id="name-input" type="text" maxlength="14" placeholder="Your name" autocomplete="off">
+        <button id="submit-btn" class="btn primary">Submit Score</button>
+      </div>
+      <div class="row">
+        <button id="again-btn" class="btn primary">Play Again</button>
+        <button id="menu-btn" class="btn ghost">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD SCREEN -->
+  <div id="leaderboard" class="overlay hidden">
+    <div class="panel">
+      <h2>🏆 LEADERBOARD</h2>
+      <ol id="lb-list"></ol>
+      <p id="lb-empty" class="muted hidden">No scores yet. Be the first!</p>
+      <button id="lb-back-btn" class="btn primary">Back</button>
+    </div>
+  </div>
+
+  <!-- MUTE -->
+  <button id="mute-btn" aria-label="Mute">🔊</button>
+</div>
+
+<script src="./game.js"></script>
+</body>
+</html>
+
+
+
+
