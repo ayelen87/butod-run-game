@@ -198,7 +198,7 @@ function onPointer(e){
 canvas.addEventListener('pointerdown', onPointer);
 /* Start screen: tapping anywhere starts */
 document.getElementById('start').addEventListener('pointerdown',(e)=>{
-  if(e.target.closest('button')) return; Audio_.resume(); startGame();
+  if(e.target.closest('button') || e.target.closest('input')) return; Audio_.resume(); startGame();
 });
 
 /* ============================================================================
@@ -329,6 +329,7 @@ function die(){
   Audio_.sfx.over(); Audio_.stopMusic();
   best = Math.max(best, score);
   saveBest(best);
+  recordScore(currentPlayerName, score, Math.floor(distM));
   state = GS.OVER;
   showGameOver();
 }
@@ -647,6 +648,7 @@ function render(){
   if(state===GS.PLAY && scoreEl){
     scoreEl.textContent = score;
     bestEl.textContent  = Math.max(best,score);
+    rankEl.textContent = '#'+rankFor(currentPlayerName, score);
   }
 }
 
@@ -669,20 +671,69 @@ requestAnimationFrame(frame);
    UI WIRING + LEADERBOARD (localStorage)
    ========================================================================== */
 const $ = id => document.getElementById(id);
-const hud=$('hud'), scoreEl=$('score'), bestEl=$('best');
+const hud=$('hud'), scoreEl=$('score'), bestEl=$('best'), rankEl=$('hud-rank');
 const startScr=$('start'), pauseScr=$('pause'), overScr=$('over'), lbScr=$('leaderboard');
 
-const LS_BEST='kajar_butod_best', LS_LB='kajar_butod_lb';
+const LS_BEST='kajar_butod_best', LS_LB='kajar_butod_lb', LS_NAME='kajar_butod_name';
 function loadBest(){ try{ return parseInt(localStorage.getItem(LS_BEST))||0; }catch(e){ return 0; } }
 function saveBest(v){ try{ localStorage.setItem(LS_BEST, String(v)); }catch(e){} }
-function loadLB(){ try{ return JSON.parse(localStorage.getItem(LS_LB))||[]; }catch(e){ return []; } }
+function cleanName(value){ return String(value||'').trim().replace(/\s+/g,' ').slice(0,14); }
+function loadName(){ try{ return cleanName(localStorage.getItem(LS_NAME)); }catch(e){ return ''; } }
+function saveName(value){ try{ localStorage.setItem(LS_NAME, value); }catch(e){} }
+function loadLB(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(LS_LB));
+    if(!Array.isArray(saved)) return [];
+    const players=new Map();
+    saved.forEach(row=>{
+      const name=cleanName(row&&row.name), score=Math.max(0,Number(row&&row.score)||0);
+      const dist=Math.max(0,Number(row&&row.dist)||0), key=name.toLocaleLowerCase();
+      if(!name) return;
+      const previous=players.get(key);
+      if(!previous || score>previous.score) players.set(key,{name,score,dist});
+    });
+    return [...players.values()].sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name)).slice(0,50);
+  }catch(e){ return []; }
+}
 function saveLB(a){ try{ localStorage.setItem(LS_LB, JSON.stringify(a)); }catch(e){} }
 best = loadBest();
+let leaderboardRows = loadLB();
+let currentPlayerName = loadName();
+
+function rankFor(name, liveScore){
+  const key=cleanName(name).toLocaleLowerCase();
+  const saved=leaderboardRows.find(row=>row.name.toLocaleLowerCase()===key);
+  const effectiveScore=Math.max(Number(liveScore)||0, saved?saved.score:0);
+  return 1+leaderboardRows.filter(row=>row.name.toLocaleLowerCase()!==key && row.score>effectiveScore).length;
+}
+
+function recordScore(name, finalScore, finalDist){
+  const safeName=cleanName(name); if(!safeName) return;
+  const key=safeName.toLocaleLowerCase();
+  const previous=leaderboardRows.find(row=>row.name.toLocaleLowerCase()===key);
+  if(previous){
+    previous.name=safeName;
+    if(finalScore>previous.score){ previous.score=finalScore; previous.dist=finalDist; }
+  }else leaderboardRows.push({name:safeName,score:finalScore,dist:finalDist});
+  leaderboardRows.sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name));
+  leaderboardRows=leaderboardRows.slice(0,50);
+  saveLB(leaderboardRows);
+}
 
 function show(el){ el.classList.remove('hidden'); }
 function hide(el){ el.classList.add('hidden'); }
 
 function startGame(){
+  const nameInput=$('player-name-input');
+  const enteredName=cleanName(nameInput.value);
+  if(!enteredName){
+    $('player-name-error').classList.remove('hidden');
+    nameInput.focus();
+    return;
+  }
+  currentPlayerName=enteredName; saveName(currentPlayerName);
+  $('player-name-error').classList.add('hidden');
+  $('hud-player-name').textContent=currentPlayerName;
   resetRun();
   state=GS.PLAY;
   hide(startScr); hide(overScr); hide(lbScr); hide(pauseScr);
@@ -703,33 +754,24 @@ function showGameOver(){
   $('o-score').textContent = score;
   $('o-best').textContent  = best;
   $('o-dist').textContent  = Math.floor(distM)+' '+STR.distUnit;
-  $('name-row').classList.remove('hidden');
-  $('submit-btn').disabled=false; $('submit-btn').textContent='Submit Score';
+  $('o-rank').textContent  = '#'+rankFor(currentPlayerName, score);
+  $('saved-player-name').textContent = currentPlayerName;
   show(overScr);
-  setTimeout(()=>{ try{$('name-input').focus();}catch(e){} }, 60);
-}
-
-function submitScore(){
-  const name = ($('name-input').value.trim() || 'Butod').slice(0,14);
-  const lb = loadLB();
-  lb.push({ name, score, dist: Math.floor(distM) });
-  lb.sort((a,b)=> b.score - a.score);
-  saveLB(lb.slice(0,50));
-  $('submit-btn').disabled=true; $('submit-btn').textContent='Submitted ✓';
-  $('name-row').classList.add('hidden');
-  Audio_.sfx.point();
-  renderLB(); show(lbScr); hide(overScr);
 }
 
 function renderLB(){
-  const lb = loadLB().slice(0,10);
+  leaderboardRows = loadLB();
+  const lb = leaderboardRows.slice(0,10);
   const list=$('lb-list'); list.innerHTML='';
   if(lb.length===0){ $('lb-empty').classList.remove('hidden'); return; }
   $('lb-empty').classList.add('hidden');
   const medals=['🥇','🥈','🥉'];
   lb.forEach((r,i)=>{
-    const li=document.createElement('li'); if(i===0) li.className='top1';
-    li.innerHTML = `<span class="rk">${medals[i]||(i+1)}</span>`+
+    const rank=1+lb.filter(other=>other.score>r.score).length;
+    const li=document.createElement('li');
+    if(rank===1) li.classList.add('top1');
+    if(r.name.toLocaleLowerCase()===currentPlayerName.toLocaleLowerCase()) li.classList.add('current-player');
+    li.innerHTML = `<span class="rk">${medals[rank-1]||rank}</span>`+
       `<span class="nm">👤 ${escapeHTML(r.name)}</span>`+
       `<span class="sc">⭐ ${r.score}</span>`+
       `<span class="ds">📏 ${r.dist}m</span>`;
@@ -746,10 +788,11 @@ $('lb-back-btn').addEventListener('click', e=>{ clickFX(); hide(lbScr); state===
 $('resume-btn').addEventListener('click', e=>{ clickFX(); resumeGame(); });
 $('pause-menu-btn').addEventListener('click', e=>{ clickFX(); toMenu(); });
 $('pause-btn').addEventListener('click', e=>{ e.stopPropagation(); clickFX(); pauseGame(); });
-$('submit-btn').addEventListener('click', e=>{ clickFX(); submitScore(); });
 $('again-btn').addEventListener('click', e=>{ e.stopPropagation(); clickFX(); startGame(); });
 $('menu-btn').addEventListener('click', e=>{ e.stopPropagation(); clickFX(); toMenu(); });
-$('name-input').addEventListener('keydown', e=>{ if(e.code==='Enter') submitScore(); });
+$('player-name-input').value=currentPlayerName;
+$('player-name-input').addEventListener('input', ()=>$('player-name-error').classList.add('hidden'));
+$('player-name-input').addEventListener('keydown', e=>{ if(e.code==='Enter'){ e.preventDefault(); startGame(); } });
 
 /* Mute */
 const muteBtn=$('mute-btn');

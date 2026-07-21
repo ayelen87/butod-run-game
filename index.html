@@ -15,6 +15,10 @@
   <div id="hud" class="hidden">
     <div id="score-box"><span class="hud-label">SCORE</span><span id="score">0</span></div>
     <div id="best-box"><span class="hud-label">BEST</span><span id="best">0</span></div>
+    <div id="player-rank-box" aria-live="polite">
+      <span id="hud-player-name">PLAYER</span>
+      <strong id="hud-rank">#1</strong>
+    </div>
     <button id="pause-btn" aria-label="Pause">II</button>
   </div>
 
@@ -23,6 +27,11 @@
     <div class="home-panel">
       <div class="hint home-hint">
         <p>Tap to Jump · Double Tap for Higher Jump</p>
+      </div>
+      <div class="player-name-field">
+        <label for="player-name-input">Player name</label>
+        <input id="player-name-input" type="text" maxlength="14" placeholder="Enter your name" autocomplete="nickname">
+        <p id="player-name-error" class="field-error hidden">Enter your name to join the ranking.</p>
       </div>
       <button id="start-btn" class="btn primary big">TAP ANYWHERE TO START</button>
       <button id="lb-btn" class="btn ghost">Leaderboard</button>
@@ -46,12 +55,9 @@
         <div class="stat"><span>Final Score</span><b id="o-score">0</b></div>
         <div class="stat"><span>Highest Score</span><b id="o-best">0</b></div>
         <div class="stat"><span>Distance</span><b id="o-dist">0 m</b></div>
+        <div class="stat"><span>Your Rank</span><b id="o-rank">#1</b></div>
       </div>
-      <div id="name-row">
-        <label for="name-input">Enter Your Name</label>
-        <input id="name-input" type="text" maxlength="14" placeholder="Your name" autocomplete="off">
-        <button id="submit-btn" class="btn primary">Submit Score</button>
-      </div>
+      <p id="score-saved" class="score-saved">Score saved for <strong id="saved-player-name"></strong>.</p>
       <div class="row">
         <button id="again-btn" class="btn primary">Play Again</button>
         <button id="menu-btn" class="btn ghost">Main Menu</button>

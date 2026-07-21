@@ -19,6 +19,12 @@ canvas{display:block;width:100%;height:100%}
   box-shadow:0 3px 0 rgba(94,58,32,.35);display:flex;flex-direction:column;line-height:1}
 .hud-label{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--wood)}
 #score,#best{font-size:30px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#player-rank-box{position:fixed;top:68px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;max-width:min(70vw,280px);padding:7px 12px;
+  border:3px solid var(--wood-d);border-radius:999px;background:rgba(255,248,234,.9);
+  color:var(--ink);box-shadow:0 3px 0 rgba(94,58,32,.35);font-size:13px;font-weight:800}
+#hud-player-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud-rank{color:var(--coral);font-size:17px;font-variant-numeric:tabular-nums}
 #pause-btn{position:fixed;top:14px;left:50%;transform:translateX(-50%);
   width:46px;height:46px;border-radius:50%;border:3px solid var(--wood-d);
   background:var(--paper);color:var(--wood-d);font-weight:900;font-size:16px;
@@ -54,11 +60,14 @@ h2{margin:2px 0 16px;font-size:clamp(28px,7vw,38px);font-weight:900;color:var(--
 .stat{display:flex;justify-content:space-between;align-items:center;
   background:var(--cream);border-radius:12px;padding:10px 16px;font-weight:700}
 .stat span{color:var(--wood)} .stat b{font-size:22px;color:var(--ink)}
-#name-row{margin:6px 0 14px}
-#name-row label{display:block;font-weight:700;color:var(--wood);margin-bottom:6px;font-size:14px}
-#name-input{width:100%;padding:13px 14px;border-radius:14px;border:3px solid var(--wood-d);
+.player-name-field{width:min(84vw,320px);margin:8px auto 10px;padding:10px 12px;
+  border-radius:16px;background:rgba(255,248,234,.92);border:2px solid rgba(107,67,36,.35)}
+.player-name-field label{display:block;font-weight:800;color:var(--wood-d);margin-bottom:5px;font-size:13px}
+#player-name-input{width:100%;padding:11px 12px;border-radius:12px;border:3px solid var(--wood-d);
   font-size:17px;font-weight:700;text-align:center;background:#fff;color:var(--ink);outline:none}
-#name-input:focus{border-color:var(--coral)}
+#player-name-input:focus{border-color:var(--coral)}
+.field-error{margin:6px 0 0;color:var(--coral-d);font-size:12px;font-weight:800}
+.score-saved{margin:4px 0 14px;color:var(--wood);font-size:14px}
 .row{display:flex;gap:10px}.row .btn{margin:0}
 
 /* Leaderboard */
@@ -71,6 +80,7 @@ h2{margin:2px 0 16px;font-size:clamp(28px,7vw,38px);font-weight:900;color:var(--
 #lb-list li .sc{font-weight:900;color:var(--ink)}
 #lb-list li .ds{color:var(--wood);font-size:12px}
 #lb-list li.top1{background:#ffe9a8;border:2px solid var(--butter)}
+#lb-list li.current-player{outline:3px solid var(--coral);outline-offset:1px}
 .muted{color:var(--wood);font-weight:600}
 
 /* Mute */
